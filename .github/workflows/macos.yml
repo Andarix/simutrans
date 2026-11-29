@@ -65,7 +65,7 @@ jobs:
 
     - name: install_dependencies
       run: |
-        brew reinstall cmake pkg-config libpng freetype zstd sdl2 fluidsynth
+        brew reinstall cmake pkg-config libpng freetype zstd sdl2 fluid-synth
     - name: build
       run: |
         mkdir build
@@ -96,7 +96,7 @@ jobs:
 
     - name: install_dependencies
       run: |
-        brew reinstall cmake pkg-config libpng freetype zstd sdl3 fluidsynth
+        brew reinstall cmake pkg-config libpng freetype zstd sdl3 fluid-synth
     - name: build
       run: |
         mkdir build
