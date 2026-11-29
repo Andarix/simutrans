@@ -6,7 +6,7 @@ name: Nightly Built Windows ARM64 SDL3
 on:
   push:
     tags:
-      - 'Nightly_a'
+      - 'Nightly_'
 
 jobs:
   winSDL3-ARM64:

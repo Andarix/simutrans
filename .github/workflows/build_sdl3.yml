@@ -3,7 +3,7 @@ name: Windows SDL3 ARM
 on:
   push:
     tags:
-      - 'Nightly_a'
+      - 'Nightly_'
 
 jobs:
   set-revision:

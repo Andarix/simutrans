@@ -3,7 +3,7 @@ name: Nightly build MacOS
 on:
   push:
     tags:
-      - 'Nightly'
+      - 'Nightly_a'
 
 jobs:
   set-revision:
@@ -65,13 +65,14 @@ jobs:
 
     - name: install_dependencies
       run: |
-        brew reinstall cmake pkg-config libpng freetype zstd sdl2 fluid-synth
+        brew reinstall cmake pkg-config libpng freetype zstd sdl2 fluid-synth readline
     - name: build
       run: |
         mkdir build
         cd build
         cmake -DCMAKE_BUILD_TYPE=Release ..
         cp ../revision.h ./revision.h
+        pkg-config --libs fluidsynth
         cmake --build . --target install
     - name: distribute
       run: |
