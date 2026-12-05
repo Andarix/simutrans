@@ -380,6 +380,7 @@ void haltestelle_t::recalc_basis_pos()
 halthandle_t haltestelle_t::create(koord pos, player_t *player)
 {
 	haltestelle_t * p = new haltestelle_t(pos, player);
+	p->set_permissions(0);
 	return p->self;
 }
 
@@ -522,7 +523,7 @@ haltestelle_t::haltestelle_t(loadsave_t* file)
 }
 
 
-haltestelle_t::haltestelle_t(koord k, player_t* )
+haltestelle_t::haltestelle_t(koord k, player_t*)
 {
 	self = halthandle_t(this);
 	assert( !alle_haltestellen.is_contained(self) );
@@ -533,7 +534,6 @@ haltestelle_t::haltestelle_t(koord k, player_t* )
 	last_loading_step = welt->get_steps();
 
 	init_pos = k;
-	owners = 0;
 
 	enables = NOT_ENABLED;
 	// force total re-routing
@@ -549,7 +549,9 @@ haltestelle_t::haltestelle_t(koord k, player_t* )
 	last_bar_count = 0;
 
 	init_financial_history();
-	set_permissions(0);
+
+	owners = 0;
+	permissions = 0; // without owners nothing to permit ...
 }
 
 
@@ -2899,6 +2901,9 @@ void haltestelle_t::add_to_station_type( grund_t *gr )
 		if (gb && gb->get_owner_nr() != PLAYER_UNOWNED) {
 			owners |= 1 << gb->get_owner_nr();
 			permissions |= owners;
+			if (owners == (1 << PLAYER_PUBLIC_NR)) {
+				permissions = 0xFFFF;
+			}
 		}
 		return;
 	}
@@ -2906,6 +2911,9 @@ void haltestelle_t::add_to_station_type( grund_t *gr )
 	if (gb && gb->get_owner_nr() != PLAYER_UNOWNED) {
 		owners |= 1 << gb->get_owner_nr();
 		permissions |= owners;
+		if (owners == (1 << PLAYER_PUBLIC_NR)) {
+			permissions = 0xFFFF;
+		}
 	}
 
 	if(  desc==NULL  ) {
