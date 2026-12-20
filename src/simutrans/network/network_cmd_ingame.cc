@@ -1164,6 +1164,12 @@ network_broadcast_world_command_t* nwc_tool_t::clone(karte_t *welt)
 		return NULL;
 	}
 
+	// reject tools like schedule, save, load or quit
+	if (tool->is_enforce_local_work()) {
+		dbg->warning("nwc_tool_t::clone", "tool_id=%s runs only locally", tool_t::id_to_string(tool_id));
+		return NULL;
+	}
+
 	// do not open dialog windows across network
 	if (  init  ?  tool->is_init_keeps_game_state() :  tool->is_work_keeps_game_state() ){
 		// no reason to send request over network
@@ -1214,6 +1220,12 @@ network_broadcast_world_command_t* nwc_tool_t::clone(karte_t *welt)
 				dbg->warning("nwc_tool_t::clone", "client %d not allowed to act as player %d", our_client_id, player_nr);
 				return NULL; // indicate failure
 			}
+		}
+		// tools run with a NULL player only for messages; clients always act as an existing player
+		// (range first: get_player() masks player_nr with 15)
+		if (  tool_id != (TOOL_ADD_MESSAGE | GENERAL_TOOL)  &&  (player_nr >= PLAYER_UNOWNED  ||  welt->get_player(player_nr) == NULL)  ) {
+			dbg->warning("nwc_tool_t::clone", "client %d sent tool_id=%s without a player", our_client_id, tool_t::id_to_string(tool_id));
+			return NULL;
 		}
 		// log that this client acted as this player
 		if ( player_nr < PLAYER_UNOWNED) {
@@ -1270,6 +1282,7 @@ void nwc_tool_t::do_command(karte_t *welt)
 	if (tool == NULL) {
 		init_tool();
 	}
+
 	DBG_MESSAGE("nwc_tool_t::do_command", "steps %d tool_id %d %s", get_sync_step(), tool_id, init ? "init" : "work");
 
 	// commands are treated differently if they come from this client or not

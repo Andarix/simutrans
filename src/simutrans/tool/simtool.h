@@ -274,8 +274,8 @@ public:
 	tool_schedule_add_t() : tool_t(TOOL_SCHEDULE_ADD | GENERAL_TOOL) {}
 	char const* work(player_t*, koord3d) OVERRIDE;
 	bool is_init_keeps_game_state() const OVERRIDE { return true; }
-//	bool is_work_keeps_game_state() const OVERRIDE { return true; }
 	bool is_work_here_keeps_game_state(player_t*, koord3d) OVERRIDE { return true; }
+	bool is_enforce_local_work() OVERRIDE { return true; }
 };
 
 class tool_schedule_ins_t : public tool_t {
@@ -283,8 +283,8 @@ public:
 	tool_schedule_ins_t() : tool_t(TOOL_SCHEDULE_INS | GENERAL_TOOL) {}
 	char const* work(player_t*, koord3d) OVERRIDE;
 	bool is_init_keeps_game_state() const OVERRIDE { return true; }
-//	bool is_work_keeps_game_state() const OVERRIDE { return true; }
 	bool is_work_here_keeps_game_state(player_t*, koord3d) OVERRIDE { return true; }
+	bool is_enforce_local_work() OVERRIDE { return true; }
 };
 
 
@@ -1051,10 +1051,11 @@ class tool_load_scenario_t : public tool_t {
 	// command i.filename
 	// if i==1, start as easyserver
 public:
-	tool_load_scenario_t() : tool_t(TOOL_LOAD_SCENARIO | SIMPLE_TOOL) { flags = WFL_LOCAL | WFL_NO_CHK; }
+	tool_load_scenario_t() : tool_t(TOOL_LOAD_SCENARIO | SIMPLE_TOOL) {}
 	bool init(player_t*) OVERRIDE;
 	bool is_init_keeps_game_state() const OVERRIDE { return false; }
 	bool is_work_keeps_game_state() const OVERRIDE { return false; }
+	bool is_enforce_local_work() OVERRIDE { return true; }
 };
 
 class tool_work_world_t : public tool_t {
@@ -1062,10 +1063,11 @@ class tool_work_world_t : public tool_t {
 	// command i.filename
 	// if i==1, start as easyserver
 public:
-	tool_work_world_t() : tool_t(TOOL_WORK_WORLD | SIMPLE_TOOL) { flags = WFL_LOCAL | WFL_NO_CHK; }
+	tool_work_world_t() : tool_t(TOOL_WORK_WORLD | SIMPLE_TOOL) {}
 	bool init(player_t*) OVERRIDE;
 	bool is_init_keeps_game_state() const OVERRIDE { return false; }
 	bool is_work_keeps_game_state() const OVERRIDE { return false; }
+	bool is_enforce_local_work() OVERRIDE { return true; }
 };
 
 class tool_rotate90_t : public tool_t {
@@ -1082,11 +1084,12 @@ public:
 class tool_quit_t : public tool_t {
 	// default_parameter not empty: start new game
 public:
-	tool_quit_t() : tool_t(TOOL_QUIT | SIMPLE_TOOL) { flags = WFL_LOCAL | WFL_NO_CHK; }
+	tool_quit_t() : tool_t(TOOL_QUIT | SIMPLE_TOOL) {}
 	char const* get_tooltip(player_t const*) const OVERRIDE { return translator::translate( (default_param && *default_param) ? "Neue Welt" : "Beenden"); }
 	bool init( player_t * ) OVERRIDE;
 	bool is_init_keeps_game_state() const OVERRIDE { return false; }
 	bool is_work_keeps_game_state() const OVERRIDE { return false; }
+	bool is_enforce_local_work() OVERRIDE { return true; }
 };
 
 // step size by default_param

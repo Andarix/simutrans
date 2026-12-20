@@ -66,21 +66,30 @@ private:
 				return i;
 			}
 		}
-		return enlarge();
+		return enlarge(0);
 	}
 
-	static uint16 enlarge()
+	// extend array if possible (default is 0: double size)
+	static uint16 enlarge(uint16 newsize)
 	{
-		// no free entry found, extend array if possible
-		uint16 newsize;
 		if (size == 65535) {
 			// completely out of handles
 			dbg->fatal("quickstone<T>::find_next()","no free index found (size=%i)",size);
 			return 0; //dummy for compiler
-		} else if (size >= 32768) {
+		}
+		else if (size >= 32768  ||  newsize >= 32767) {
 			// max out on handles, don't overflow uint16
 			newsize = 65535;
-		} else {
+		}
+		else if(newsize) {
+			// increase size to larger than newsize
+			uint16 current_size = size;
+			while (newsize >= current_size  &&  current_size<32767) {
+				current_size *= 2;
+			}
+			newsize = current_size;
+		}
+		else {
 			newsize = 2*size;
 		}
 
@@ -136,22 +145,14 @@ public:
 		}
 	}
 
-	// connects with last handle
+	// creates an quickstone at the higher index as there was during a savegame an invalid quickstone (line with id zero)
 	explicit quickstone_tpl(T* p, bool)
 	{
 		uint16 i;
 
-		// scan rest of array
-		for(  i=size-1;  i>0;  i++  ) {
-			if(  data[i] == 0  ) {
-				entry = i;
-				data[entry] = p;
-				return;
-			}
-		}
-		enlarge();
-		// repeat
-		for(  i=size-1;  i>0;  i++  ) {
+		enlarge(65535);
+		// Do not take next, take largest handle to avoid a request of that handle coming later
+		for(  i=size-1;  i>0;  i--  ) {
 			if(  data[i] == 0  ) {
 				entry = i;
 				data[entry] = p;
@@ -169,7 +170,7 @@ public:
 				dbg->fatal("quickstone<T>::quickstone_tpl(T*,uint16)","wants to assign non-null pointer to null index");
 			}
 			while(  id >= size  ) {
-				enlarge();
+				enlarge(id);
 			}
 			if(  data[id]!=NULL  &&  data[id]!=p  ) {
 				dbg->fatal("quickstone<T>::quickstone_tpl(T*,uint16)","slot (%d) already taken", id);
@@ -240,7 +241,17 @@ public:
 	 * Sets the current id: Needed to recreate stuff via network.
 	 * ATTENTION: This may be harmful. DO not use unless really really needed!
 	 */
-	void set_id(uint16 e) { entry=e; }
+	void set_id(uint16 e) {
+		if (e == 0xFFFF) {
+			dbg->error("quickstone_tpl::set_id()", "0xFFFF is not a valid id");
+			entry = 0;
+			return;
+		}
+		while (e > size) {
+			enlarge(0);
+		}
+		entry=e;
+	}
 
 	/**
 	 * Overloaded dereference operator. With this, quickstones can
