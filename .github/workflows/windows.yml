@@ -402,34 +402,6 @@ jobs:
         tag: Nightly
         overwrite: true
 
-  windows_nettool_x86:
-    name: Simutrans Nettool x86
-    runs-on: windows-2022
-    needs: [set-revision]
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-
-    - name: compile simutrans nettool
-      run: |
-        cd "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\"
-        .\MSBuild.exe $Env:GITHUB_WORKSPACE\src\nettool\Nettool.vcxproj /p:Configuration=release /p:Platform=x86
-        cd $Env:GITHUB_WORKSPACE\
-
-    - name: zip result
-      run: Compress-Archive build\nettool\Nettool.exe build\nettool\nettool_windows-x86-nightly.zip
-      shell: pwsh
-
-    - name: Update binaries of Nightly Release
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: build/nettool/nettool_windows-x86-nightly.zip
-        asset_name: nettool_windows-x86-nightly_r${{ needs.set-revision.outputs.output1 }}.zip
-        tag: Nightly
-        overwrite: true
-
   windows_nettool_x64:
     name: Simutrans Nettool x64
     runs-on: windows-2022
