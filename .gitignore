@@ -73,3 +73,5 @@ vcpkg_installed/
 UpgradeLog.htm
 src/linux/com.simutrans.Simutrans.metainfo.xml
 src/android/AndroidAppSettings.cfg
+/libs/zlib-1.2.11/build-VS2019/libz-static/ARM64/Release/*.recipe
+*.recipe

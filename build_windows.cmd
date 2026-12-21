@@ -4,12 +4,22 @@ set /p string=<status.txt
 
 echo #define REVISION %string:~1,5% > src/simutrans/revision.h
 
-rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" src\nettool\Nettool.vcxproj /p:Configuration=Release;Platform=x86;OutDir=..\..\build\
-rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" src\makeobj\Makeobj.vcxproj /p:Configuration=Release;Platform=x86;OutDir=..\..\build\
-rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-GDI.vcxproj /p:Configuration=Release;Platform=x86;OutDir=build\;TargetName=Simutrans_GDI_x86
-rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-GDI.vcxproj /p:Configuration=Release;Platform=x64;OutDir=build\;TargetName=Simutrans_GDI_x64
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" src\nettool\Nettool.vcxproj /p:Configuration=Release;Platform=x64;MACHINE=X64;OutDir=..\..\build\;TargetName=Nettool_x64
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" src\nettool\Nettool.vcxproj /p:Configuration=Release;Platform=ARM64;MACHINE=ARM64;OutDir=..\..\build\;TargetName=Nettool_arm64
+
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" src\makeobj\Makeobj.vcxproj /p:Configuration=Release;Platform=x86;MACHINE=X86;OutDir=..\..\build\;TargetName=Makeobj_x86
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" src\makeobj\Makeobj.vcxproj /p:Configuration=Release;Platform=x64;MACHINE=X64;OutDir=..\..\build\;TargetName=Makeobj_x64
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" src\makeobj\Makeobj.vcxproj /p:Configuration=Release;Platform=ARM64;MACHINE=ARM64;OutDir=..\..\build\;TargetName=Makeobj_arm64
+
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-GDI.vcxproj /p:Configuration=Release;Platform=x86;MACHINE=X86;OutDir=build\;TargetName=Simutrans_GDI_x86
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-GDI.vcxproj /p:Configuration=Release;Platform=x64;MACHINE=X64;OutDir=build\;TargetName=Simutrans_GDI_x64
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-GDI.vcxproj /p:Configuration=Release;Platform=ARM64;MACHINE=ARM64;OutDir=build\;TargetName=Simutrans_GDI_arm64
+
 rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-SDL2.vcxproj /p:Configuration=Release;Platform=x86;OutDir=build\;TargetName=Simutrans_SDL2_x64
-rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-SDL3.vcxproj /p:Configuration=Release;Platform=x86;OutDir=build\;TargetName=Simutrans_SDL3_x64
+
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-SDL3.vcxproj /p:Configuration=Release;Platform=x64;OutDir=build\;TargetName=Simutrans_SDL3_x64
+rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-SDL3.vcxproj /p:Configuration=Release;Platform=ARM64;OutDir=build\;TargetName=Simutrans_SDL3_arm64
+
 rem "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Simutrans-Server.vcxproj /p:Configuration=Release;Platform=x64;OutDir=build\
 
 rem copy Simutrans_GDI.exe simutrans\Simutrans_GDI.exe
