@@ -1,18 +1,29 @@
-
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.29102.190
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.38010.16
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Makeobj", "Makeobj.vcxproj", "{9944405A-74A3-443D-83A6-F4B9DBE23DB2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|ARM64 = Debug|ARM64
+		Debug|x64 = Debug|x64
 		Debug|x86 = Debug|x86
+		Release|ARM64 = Release|ARM64
+		Release|x64 = Release|x64
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Debug|ARM64.Build.0 = Debug|ARM64
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Debug|x64.ActiveCfg = Debug|x64
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Debug|x64.Build.0 = Debug|x64
 		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Debug|x86.ActiveCfg = Debug|Win32
 		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Debug|x86.Build.0 = Debug|Win32
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Release|ARM64.ActiveCfg = Release|ARM64
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Release|ARM64.Build.0 = Release|ARM64
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Release|x64.ActiveCfg = Release|x64
+		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Release|x64.Build.0 = Release|x64
 		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Release|x86.ActiveCfg = Release|Win32
 		{9944405A-74A3-443D-83A6-F4B9DBE23DB2}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
@@ -20,6 +31,7 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {179303F5-62B6-4464-85DF-782B62356351}
+		    SolutionGuid = {179303F5-62B6-4464-85DF-782B62356351}
+		SolutionGuid = {368A3AF1-5075-4755-B696-4D0534D76AC6}
 	EndGlobalSection
 EndGlobal

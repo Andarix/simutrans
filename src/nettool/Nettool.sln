@@ -1,18 +1,29 @@
-
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.29102.190
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.38010.16 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Nettool", "Nettool.vcxproj", "{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|ARM64 = Debug|ARM64
+		Debug|x64 = Debug|x64
 		Debug|x86 = Debug|x86
+		Release|ARM64 = Release|ARM64
+		Release|x64 = Release|x64
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Debug|ARM64.Build.0 = Debug|ARM64
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Debug|x64.ActiveCfg = Debug|x64
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Debug|x64.Build.0 = Debug|x64
 		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Debug|x86.ActiveCfg = Debug|Win32
 		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Debug|x86.Build.0 = Debug|Win32
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Release|ARM64.ActiveCfg = Release|ARM64
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Release|ARM64.Build.0 = Release|ARM64
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Release|x64.ActiveCfg = Release|x64
+		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Release|x64.Build.0 = Release|x64
 		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Release|x86.ActiveCfg = Release|Win32
 		{6E485CA6-1FC1-45D2-97DC-0FD5197BF746}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
