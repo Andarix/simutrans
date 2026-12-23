@@ -8,6 +8,7 @@
 #
 # script to fetch pak sets
 # Downloads pak sets and installs them into $(pwd)/
+# with option -generate_h it will instead update the NSIS and isntall files
 #
 
 # make sure that non-existing variables are not ignored
@@ -181,6 +182,9 @@ download_and_install_pakset()
   elif [ -n "$(file "$pakzippath" | grep -i "Zip archive data")" ]; then
     # .zip
     install_zip "$pakzippath"
+  elif [ "$(od --address-radix=n --read-bytes=4 --format=x1 $pakzippath)" = " 50 4b 03 04" ]; then
+    # also .zip, if file failed for some reason
+    install_zip "$pakzippath"
   else
     rm -f "$pakzippath"
     echo "Error: Cannot extract unknown archive format" >&2
@@ -201,28 +205,29 @@ download_and_install_pakset()
 
 
 # generated list of pak sets
-obsolete_start_index=11
+obsolete_start_index=12
 paksets=( \
-  "http://downloads.sourceforge.net/project/simutrans/pak64/124-1/simupak64-124-1.zip" \
-  "http://downloads.sourceforge.net/project/simutrans/pak128/pak128%20for%20ST%20%20124.1up%20%282.9.1%29/simupak128-2.9.1.zip" \
-  "http://downloads.sourceforge.net/project/simutrans/pak192.comic/pak192.comic%20V0.7.1/pak192-comic.zip" \
-  "http://simutrans-germany.com/pak.german/pak64.german_0-124-0-0-2_full.zip" \
+  "http://downloads.sourceforge.net/project/simutrans/pak64/125-0/simupak64-125-0.zip" \
+  "http://downloads.sourceforge.net/project/simutrans/pak128/pak128%20for%20ST%20125.0%20up%20%282.10.3%29/simupak128-2-1023-for-125-0up.zip" \
+  "http://downloads.sourceforge.net/project/simutrans/pak192.comic/pak192.comic%20V0.7.2/pak192-comic.zip" \
+  "http://simutrans-germany.com/pak.german/pak64.german_0-124-5-1-1_full.zip" \
+  "http://downloads.sourceforge.net/project/simutrans/PAK128.german/PAK128.german_2.4_for_ST_124.3.1/PAK128.german_2.4_for_ST_124.3.1.zip" \
   "http://downloads.sourceforge.net/project/simutrans/pak64.japan/123-0/simupak64.japan-123-0.zip" \
   "https://github.com/wa-st/pak-nippon/releases/download/v0.6.2/pak.nippon-v0.6.2.zip" \
   "http://downloads.sourceforge.net/project/simutrans/Pak128.CS/nightly%20builds/pak128.CS-r2096.zip" \
   "http://downloads.sourceforge.net/project/simutrans/pak128.britain/pak128.Britain%20for%20120-3/pak128.Britain.1.18-120-3.zip" \
-  "http://downloads.sourceforge.net/project/simutrans/PAK128.german/PAK128.german_2.2_for_ST_124.0/PAK128.german_2.2_for_ST_124.0.zip" \
   "https://github.com/Varkalandar/pak144.Excentrique/releases/download/r0.08/pak144.Excentrique_v008.zip" \
   "http://downloads.sourceforge.net/project/simutrans/pakTTD/simupakTTD-124-0.zip" \
+  "http://codeberg.org/Nazalassa/pak48.bitlit/releases/download/0.1d/pak48.bitlit_0.1d.zip" \
   "http://downloads.sourceforge.net/project/simutrans/pak96.comic/pak96.comic%20for%20111-3/pak96.comic-0.4.10-plus.zip" \
   "http://pak128.jpn.org/souko/pak128.japan.120.0.cab" \
   "http://downloads.sourceforge.net/project/simutrans/pak32.comic/pak32.comic%20for%20102-0/pak32.comic_102-0.zip" \
   "https://github.com/Varkalandar/pak48.Excentrique/releases/download/v0.19_RC3/pak48.excentrique_v019rc3.zip" \
   "http://downloads.sourceforge.net/project/simutrans/pak64.contrast/pak64.Contrast_910.zip" \
-  "http://hd.simutrans.com/release/PakHD_v04B_100-0.zip" \
+  "http://downloads.sourceforge.net/project/simutrans/OldFiles/PakHD_v04B_100-0.zip" \
   "http://downloads.sourceforge.net/project/simutrans/pakHAJO/pakHAJO_102-2-2/pakHAJO_0-102-2-2.zip" \
   "http://downloads.sourceforge.net/project/simutrans/pak64.scifi/pak64.scifi_112.x_v0.2.zip" \
-  "https://simutrans.bilkinfo.de/pak64.ho-scale-latest.tar.gz" \
+#  "https://simutrans.bilkinfo.de/pak64.ho-scale-latest.tar.gz" \ #lost it
 )
 
 #
@@ -293,6 +298,7 @@ if [ "$#" -gt 0 ] && [ "$1" = '-generate_h' ]; then
     echo "Size $size"
     rm -rf simutrans/themes
     rm -rf simutrans/config
+    rm -rf simutrans/addons
     choicename="$(ls simutrans)"
     echo "choicename >$choicename<"
     versionstring=""
@@ -422,6 +428,9 @@ while [ "$setcount" -lt "$maxcount" ]; do
   choicename="${choicename%.tar}" # for .tar.gz
   choicename="${choicename/simupak/pak}"
   choices[choicecount]=$choicename
+  if [ "$setcount" -eq "$obsolete_start_index" ]; then
+    echo "---- Obsolete (unmaintained) paks below ----"
+  fi
   let "setcount += 1"
   let "choicecount += 1"
   echo "${choicecount}) ${choicename}"
