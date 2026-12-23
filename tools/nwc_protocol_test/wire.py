@@ -27,6 +27,7 @@ HEADER_SIZE = 6
 
 # Mirrors network_command_id in src/simutrans/network/network_cmd.h.
 NWC_GAMEINFO     = 1
+NWC_CHAT         = 3
 NWC_JOIN         = 4
 NWC_SYNC         = 5
 NWC_GAME         = 6
@@ -40,6 +41,7 @@ NWC_STEP         = 16
 
 _PACKET_NAMES = {
     NWC_GAMEINFO: "NWC_GAMEINFO",
+    NWC_CHAT: "NWC_CHAT",
     NWC_JOIN: "NWC_JOIN",
     NWC_SYNC: "NWC_SYNC",
     NWC_GAME: "NWC_GAME",
@@ -94,6 +96,7 @@ class Server:
         self.port = port if port is not None else _free_port()
         self.proc: subprocess.Popen | None = None
         self.userdir: Path | None = None
+        self._log = b""
 
     def __enter__(self) -> "Server":
         self.userdir = Path(tempfile.mkdtemp(prefix="nwc-e2e-"))
@@ -119,7 +122,7 @@ class Server:
             args, env=env,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
-        # Non-blocking so read_stderr_tail won't wait for a full read
+        # Non-blocking so log() won't wait for a full read
         # or process exit when called from an assertion message.
         fd = self.proc.stderr.fileno()
         fcntl.fcntl(fd, fcntl.F_SETFL,
@@ -171,14 +174,18 @@ class Server:
         except OSError:
             return False
 
-    def read_stderr_tail(self, limit: int = 4096) -> str:
-        if not self.proc or not self.proc.stderr:
-            return ""
-        try:
-            chunk = os.read(self.proc.stderr.fileno(), limit)
-        except BlockingIOError:
-            return ""
-        return chunk.decode(errors="replace")[-2000:]
+    def log(self) -> str:
+        """All the server has written to stderr so far."""
+        if self.proc and self.proc.stderr and not self.proc.stderr.closed:
+            try:
+                while chunk := os.read(self.proc.stderr.fileno(), 65536):
+                    self._log += chunk
+            except BlockingIOError:
+                pass
+        return self._log.decode(errors="replace")
+
+    def read_stderr_tail(self, limit: int = 2000) -> str:
+        return self.log()[-limit:]
 
 
 def pack_header(packet_id: int, body: bytes) -> bytes:
@@ -286,6 +293,32 @@ def assert_heartbeat(srv: "Server", pkt: bytes,
             "heartbeat seen but server failed to accept a new "
             "connection after; stderr tail:\n" + srv.read_stderr_tail()
         )
+
+
+def join(sock: socket.socket, nickname: bytes = b"test") -> int:
+    """Join as a client does and return the client id.  The client is
+    playing once the server sends NWC_AUTH_PLAYER, after the savegame."""
+    body = struct.pack("<I", 0)                              # network_command_t
+    body += struct.pack("<H", len(nickname)) + nickname      # nwc_nick_t
+    body += struct.pack("<IB", 0, 0)                         # nwc_join_t
+    sock.sendall(pack_header(NWC_JOIN, body))
+    client_id = None
+    while True:
+        head = recv_exact(sock, HEADER_SIZE, timeout=10.0)
+        if len(head) < HEADER_SIZE:
+            raise AssertionError(f"join ended early (client_id={client_id})")
+        size, _, pkt_id = unpack_header(head)
+        body = recv_exact(sock, size - HEADER_SIZE, timeout=10.0)
+        if pkt_id == NWC_JOIN:
+            nick_len = struct.unpack_from("<H", body, 4)[0]
+            client_id, answer = struct.unpack_from("<IB", body, 6 + nick_len)
+            if not answer:
+                raise AssertionError("server refused the join")
+        elif pkt_id == NWC_GAME:
+            # nwc_game_t: our_client_id, len; the savegame follows raw
+            recv_exact(sock, struct.unpack_from("<I", body, 4)[0], timeout=10.0)
+        elif pkt_id == NWC_AUTH_PLAYER:
+            return client_id
 
 
 def map_counter(srv: "Server") -> int:
